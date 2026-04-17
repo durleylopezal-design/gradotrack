@@ -144,7 +144,11 @@ const getStatusBadge = (status: RecentActivity['status']) => {
   );
 };
 
-export function Dashboard() {
+interface DashboardProps {
+  searchQuery?: string;
+}
+
+export function Dashboard({ searchQuery = '' }: DashboardProps) {
   const stats = [
     {
       title: 'Total Productos',
@@ -246,6 +250,11 @@ export function Dashboard() {
             <div className="flex items-center justify-between">
               <CardTitle className="text-lg font-semibold text-gray-800">
                 Actividad Reciente
+                {searchQuery && (
+                  <span className="ml-2 text-sm font-normal text-ucal-gray">
+                    — resultados para "{searchQuery}"
+                  </span>
+                )}
               </CardTitle>
               <Button variant="ghost" size="sm" className="text-ucal-blue">
                 Ver Todo
@@ -254,7 +263,17 @@ export function Dashboard() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {recentActivities.map((activity) => (
+              {recentActivities
+                .filter((a) => {
+                  if (!searchQuery) return true;
+                  const q = searchQuery.toLowerCase();
+                  return (
+                    a.title.toLowerCase().includes(q) ||
+                    a.type.toLowerCase().includes(q) ||
+                    a.status.toLowerCase().includes(q)
+                  );
+                })
+                .map((activity) => (
                 <div
                   key={activity.id}
                   className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors"
@@ -275,6 +294,19 @@ export function Dashboard() {
                   {getStatusBadge(activity.status)}
                 </div>
               ))}
+              {searchQuery &&
+                recentActivities.filter((a) => {
+                  const q = searchQuery.toLowerCase();
+                  return (
+                    a.title.toLowerCase().includes(q) ||
+                    a.type.toLowerCase().includes(q) ||
+                    a.status.toLowerCase().includes(q)
+                  );
+                }).length === 0 && (
+                <p className="text-sm text-gray-400 text-center py-6">
+                  No se encontraron productos para "{searchQuery}".
+                </p>
+              )}
             </div>
           </CardContent>
         </Card>

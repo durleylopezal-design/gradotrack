@@ -1,5 +1,7 @@
-import { Bell, Menu, User, ChevronDown, LogOut, Settings, HelpCircle } from 'lucide-react';
+import { Bell, Menu, User, ChevronDown, LogOut, Settings, HelpCircle, Search, X } from 'lucide-react';
+import { type ChangeEvent, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,9 +16,22 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 interface HeaderProps {
   onMenuToggle: () => void;
   sidebarCollapsed?: boolean;
+  onSearch?: (query: string) => void;
 }
 
-export function Header({ onMenuToggle }: HeaderProps) {
+export function Header({ onMenuToggle, onSearch }: HeaderProps) {
+  const [query, setQuery] = useState('');
+
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    setQuery(e.target.value);
+    onSearch?.(e.target.value);
+  };
+
+  const handleClear = () => {
+    setQuery('');
+    onSearch?.('');
+  };
+
   return (
     <header className="fixed top-0 left-0 right-0 h-16 bg-white border-b border-gray-200 z-50 shadow-sm">
       <div className="h-full flex items-center justify-between px-4 lg:px-6">
@@ -44,6 +59,28 @@ export function Header({ onMenuToggle }: HeaderProps) {
                 Productos Académicos - UCAL
               </p>
             </div>
+          </div>
+        </div>
+
+        {/* Search Bar - Centro */}
+        <div className="flex-1 max-w-md mx-4 hidden sm:block">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ucal-gray pointer-events-none" />
+            <Input
+              type="text"
+              placeholder="Buscar productos académicos..."
+              value={query}
+              onChange={handleChange}
+              className="pl-9 pr-8 h-9 bg-gray-50 border-gray-200 focus:border-ucal-blue focus:ring-ucal-blue text-sm"
+            />
+            {query && (
+              <button
+                onClick={handleClear}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
           </div>
         </div>
 

@@ -31,15 +31,17 @@ function ProductFormWrapper() {
 // Layout principal
 function MainLayout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Header 
-        onMenuToggle={() => setSidebarCollapsed(!sidebarCollapsed)} 
+      <Header
+        onMenuToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
         sidebarCollapsed={sidebarCollapsed}
+        onSearch={setSearchQuery}
       />
       <Sidebar collapsed={sidebarCollapsed} />
-      
+
       <main
         className={cn(
           'transition-all duration-300 ease-smooth pt-16 min-h-screen',
@@ -48,7 +50,7 @@ function MainLayout() {
       >
         <div className="p-4 lg:p-6 max-w-7xl mx-auto">
           <Routes>
-            <Route path="/" element={<Dashboard />} />
+            <Route path="/" element={<Dashboard searchQuery={searchQuery} />} />
             <Route path="/:categoria/:subcategoria?" element={<ProductFormWrapper />} />
           </Routes>
         </div>
